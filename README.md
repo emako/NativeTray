@@ -40,11 +40,15 @@ trayIcon.Menu = new TrayMenu
 {
     new TrayMenuItem { Header = "Item 1", Command = new TrayCommand(_ => { /* action */ }) },
     new TraySeparator(),
-    new TrayMenuItem { Header = "Exit", Command = new TrayCommand(_ => Environment.Exit(0)) }
+    new TrayMenuItem { Header = "Exit", Command = new TrayCommand(_ => { trayIcon.Dispose(); Environment.Exit(0); }) }
 };
 
 trayIcon.ShowBalloonTip(3000, "Hello", "This is a balloon tip.", TrayToolTipIcon.Info);
 ```
+
+The hidden window keeps the host alive until cleanup. Call `trayIcon.Dispose()` on the owning thread before its message loop exits, for example in WPF's `Application.Exit` or WinForms' `ApplicationExit`. The host also cleans up on a confirmed `WM_ENDSESSION`. Repeated disposal is safe.
+
+From another thread, `Dispose()` queues a close request and returns immediately. The owning thread must continue processing messages. If the request cannot be queued, `Dispose()` throws `Win32Exception` and you can retry.
 
 Menu item commands use the `ITrayCommand` abstraction. For simple actions, use `TrayCommand`.
 

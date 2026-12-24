@@ -87,6 +87,7 @@ internal partial class TrayIconManager
         };
 
         _iconHost.LeftDoubleClick += (_, _) => ActivateOrRestoreMainWindow();
+        Application.ApplicationExit += (_, _) => _iconHost.Dispose();
     }
 
     public static TrayIconManager GetInstance()
@@ -171,14 +172,15 @@ internal partial class TrayIconManager
                     UseShellExecute = true,
                 },
             };
-            process.Start();
+            if (!process.Start())
+                return;
         }
         catch (Win32Exception)
         {
             return;
         }
 
-        Process.GetCurrentProcess().Kill();
+        Exit(commandParameter);
 
         static string GetExecutablePath()
         {
